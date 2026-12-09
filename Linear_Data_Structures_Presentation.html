@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear & Recursive Data Structures — Interactive Presentation Studio</title>
+<style>
+  :root {
+    --bg-canvas: #090b10;
+    --bg-surface: #111520;
+    --bg-elevated: #181e2e;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent-gold: #f59e0b;
+    --accent-coral: #f43f5e;
+    --accent-teal: #14b8a6;
+    --accent-indigo: #6366f1;
+    --accent-sky: #38bdf8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.14), transparent 38%),
+      radial-gradient(circle at 88% 82%, rgba(20, 184, 166, 0.12), transparent 40%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Presentation Header */
+  header {
+    background: rgba(17, 21, 32, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 16px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .title-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-orb {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-gold), var(--accent-coral));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: #090b10;
+    box-shadow: 0 4px 16px rgba(244, 63, 94, 0.35);
+  }
+
+  .title-area h1 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .title-area p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .nav-pills {
+    display: flex;
+    gap: 6px;
+    background: var(--bg-canvas);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--accent-indigo), var(--accent-teal));
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+  }
+
+  .fullscreen-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .fullscreen-btn:hover {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+  }
+
+  main {
+    flex: 1;
+    max-width: 1380px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 28px;
+  }
+
+  .slide {
+    display: none;
+    animation: slideReveal 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .slide.active {
+    display: block;
+  }
+
+  @keyframes slideReveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .slide-banner h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #fff, #cbd5e1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .slide-banner p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-top: 3px;
+  }
+
+  .pill-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-teal);
+  }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 22px;
+  }
+
+  @media (max-width: 940px) {
+    .grid-layout { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .control-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .control-block label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-secondary);
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent-sky);
+  }
+
+  .btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent-sky);
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #090b10;
+    border: none;
+  }
+  .btn-gold:hover { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #090b10; }
+
+  .btn-teal {
+    background: linear-gradient(135deg, #14b8a6, #0d9488);
+    color: #051b18;
+    border: none;
+  }
+  .btn-teal:hover { background: linear-gradient(135deg, #2dd4bf, #14b8a6); color: #051b18; }
+
+  .btn-coral {
+    background: rgba(244, 63, 94, 0.15);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+  }
+  .btn-coral:hover { background: rgba(244, 63, 94, 0.28); border-color: #f43f5e; }
+
+  .console {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.82rem;
+    color: #67e8f9;
+    line-height: 1.5;
+    min-height: 95px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+
+  .stage {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 24px;
+    min-height: 510px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ==================== 1. STACK VISUALS ==================== */
+  .stack-arena {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    flex: 1;
+    padding: 20px;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+
+  .stack-bucket {
+    width: 220px;
+    height: 360px;
+    border-left: 4px solid var(--accent-gold);
+    border-right: 4px solid var(--accent-gold);
+    border-bottom: 5px solid var(--accent-gold);
+    border-radius: 0 0 16px 16px;
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.03) 0%, rgba(245, 158, 11, 0.11) 100%);
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 10px;
+    gap: 8px;
+    position: relative;
+    box-shadow: 0 12px 30px rgba(245, 158, 11, 0.12);
+  }
+
+  .stack-bucket::before {
+    content: "OPEN TOP (LIFO Entry / Exit)";
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+  }
+
+  .stack-item {
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1e293b, #334155);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-weight: 700;
+    font-size: 1rem;
+    animation: dropIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .stack-item.top-item {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #090b10;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+  }
+
+  .top-badge {
+    font-size: 0.7rem;
+    background: #090b10;
+    color: #fbbf24;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-45px) scale(0.92); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .stack-telemetry {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 240px;
+  }
+
+  .metric-card {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+
+  .metric-card span {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .metric-card strong {
+    display: block;
+    font-size: 1.35rem;
+    margin-top: 4px;
+    color: var(--accent-gold);
+  }
+
+  /* ==================== 2. QUEUE VISUALS ==================== */
+  .queue-arena {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    padding: 16px;
+  }
+
+  .queue-pipe-wrapper {
+    position: relative;
+    padding: 36px 12px;
+  }
+
+  .queue-pipe {
+    min-height: 92px;
+    border-top: 4px solid var(--accent-teal);
+    border-bottom: 4px solid var(--accent-teal);
+    background: linear-gradient(90deg, rgba(20, 184, 166, 0.14), rgba(99, 102, 241, 0.14));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .pipe-label-left {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent-coral);
+  }
+
+  .pipe-label-right {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent-teal);
+  }
+
+  .q-node {
+    min-width: 74px;
+    height: 64px;
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    border: 2px solid var(--accent-sky);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+    animation: slideFromRight 0.28s ease;
+    position: relative;
+  }
+
+  .q-node.front-node {
+    border-color: var(--accent-coral);
+    background: rgba(244, 63, 94, 0.18);
+    box-shadow: 0 0 15px rgba(244, 63, 94, 0.35);
+  }
+
+  .q-node.rear-node {
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 15px rgba(20, 184, 166, 0.35);
+  }
+
+  .q-tag {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  @keyframes slideFromRight {
+    from { opacity: 0; transform: translateX(35px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ==================== 3. TOWER OF HANOI ==================== */
+  .hanoi-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pegs-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    align-items: end;
+    height: 330px;
+    padding: 20px 10px 0 10px;
+    border-bottom: 8px solid #334155;
+    border-radius: 6px;
+  }
+
+  .peg-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+    padding-bottom: 4px;
+    transition: background 0.2s;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .peg-col:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .peg-col.selected-peg {
+    background: rgba(245, 158, 11, 0.12);
+    outline: 2px dashed var(--accent-gold);
+  }
+
+  .peg-rod {
+    position: absolute;
+    bottom: 0;
+    width: 10px;
+    height: 260px;
+    background: linear-gradient(180deg, #64748b, #334155);
+    border-radius: 6px 6px 0 0;
+    z-index: 1;
+  }
+
+  .peg-title {
+    position: absolute;
+    top: 4px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text-secondary);
+    background: var(--bg-canvas);
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-subtle);
+    z-index: 3;
+  }
+
+  .disk {
+    height: 28px;
+    border-radius: 14px;
+    z-index: 2;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #090b10;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    transition: all 0.22s ease;
+  }
+
+  /* ==================== 4 & 5. LINKED LISTS ==================== */
+  .ll-canvas {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .nodes-track {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px;
+    background: var(--bg-canvas);
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    min-height: 150px;
+  }
+
+  .ll-node {
+    display: flex;
+    align-items: stretch;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid var(--accent-indigo);
+    background: var(--bg-elevated);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.2);
+    animation: popNode 0.25s ease;
+    position: relative;
+  }
+
+  .ll-node.highlight-node {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.55);
+    transform: scale(1.06);
+  }
+
+  @keyframes popNode {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .ll-data {
+    padding: 12px 16px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ll-data small {
+    font-size: 0.62rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .ll-next {
+    background: rgba(99, 102, 241, 0.22);
+    border-left: 1px solid var(--border-subtle);
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #a5b4fc;
+  }
+
+  .arrow-connector {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--accent-teal);
+  }
+
+  .null-terminator {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(244, 63, 94, 0.15);
+    border: 1px dashed var(--accent-coral);
+    color: #fda4af;
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+
+  .circular-loop-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(20, 184, 166, 0.15), rgba(99, 102, 241, 0.15));
+    border: 1px dashed var(--accent-teal);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 0.86rem;
+    color: #5eead4;
+    font-weight: 600;
+  }
+
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border-subtle);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-area">
+    <div class="logo-orb">DS</div>
+    <div>
+      <h1>Data Structures Live Studio</h1>
+      <p>Interactive Classroom Presentation • Stack, Queue, Tower of Hanoi, Singly & Circular Linked Lists</p>
+    </div>
+  </div>
+
+  <nav class="nav-pills">
+    <button class="nav-btn active" onclick="openSlide('stack', this)">1. Stack (LIFO)</button>
+    <button class="nav-btn" onclick="openSlide('queue', this)">2. Queue (FIFO)</button>
+    <button class="nav-btn" onclick="openSlide('hanoi', this)">3. Tower of Hanoi</button>
+    <button class="nav-btn" onclick="openSlide('sll', this)">4. Singly Linked List</button>
+    <button class="nav-btn" onclick="openSlide('cll', this)">5. Circular Linked List</button>
+  </nav>
+
+  <button class="fullscreen-btn" onclick="toggleFullScreen()">⛶ Projector Mode</button>
+</header>
+
+<main>
+  <!-- ==================== SLIDE 1: STACK ==================== -->
+  <section id="stack" class="slide active">
+    <div class="slide-banner">
+      <div>
+        <h2>1. Stack — Last-In, First-Out (LIFO)</h2>
+        <p>Elements enter and exit exclusively from the <strong>TOP</strong> pointer. Used in function call stacks, undo/redo, and expression evaluation.</p>
+      </div>
+      <div class="pill-row">
+        <span class="stat-pill">Push / Pop: O(1)</span>
+        <span class="stat-pill">Peek: O(1)</span>
+        <span class="stat-pill" style="color:var(--accent-gold);">Capacity: 6 Elements</span>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div class="panel">
+        <div class="control-block">
+          <label>Stack Operations</label>
+          <div class="row">
+            <input type="text" id="stack-val" placeholder="Value (e.g. 40)" value="40" maxlength="8">
+            <button class="btn btn-gold" onclick="stackPush()">Push</button>
+          </div>
+          <div class="row">
+            <button class="btn btn-coral" style="flex:1;" onclick="stackPop()">Pop Top</button>
+            <button class="btn" style="flex:1;" onclick="stackPeek()">Peek Top</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <label>Real-World Demo: Bracket Matcher</label>
+          <div class="row">
+            <input type="text" id="bracket-expr" value="{[()()]}" placeholder="{[()]}">
+            <button class="btn btn-teal" onclick="demoBrackets()">Verify</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <label>Execution Trace</label>
+          <div class="console" id="stack-log">Stack initialized with [10, 20, 30]. Try pushing beyond 6 to demonstrate Stack Overflow!</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stack-arena">
+          <div class="stack-bucket" id="stack-bucket"></div>
+
+          <div class="stack-telemetry">
+            <div class="metric-card">
+              <span>TOP Index Pointer</span>
+              <strong id="stack-top-idx">2</strong>
+            </div>
+            <div class="metric-card">
+              <span>Current TOP Value</span>
+              <strong id="stack-top-val" style="color:var(--accent-teal);">30</strong>
+            </div>
+            <div class="metric-card">
+              <span>Stack State</span>
+              <strong id="stack-state" style="color:var(--accent-sky); font-size:1.05rem;">ACTIVE (3 / 6)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 2: QUEUE ==================== -->
+  <section id="queue" class="slide">
+    <div class="slide-banner">
+      <div>
+        <h2>2. Queue — First-In, First-Out (FIFO)</h2>
+        <p>Insertion happens at the <strong>REAR</strong> and deletion happens from the <strong>FRONT</strong>. Powers CPU task scheduling & print spoolers.</p>
+      </div>
+      <div class="pill-row">
+        <span class="stat-pill">Enqueue: O(1)</span>
+        <span class="stat-pill">Dequeue: O(1)</span>
+        <span class="stat-pill" style="color:var(--accent-coral);">Max Size: 7</span>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div class="panel">
+        <div class="control-block">
+          <label>Queue Operations</label>
+          <div class="row">
+            <input type="text" id="queue-val" placeholder="Task / Value" value="P4" maxlength="8">
+            <button class="btn btn-teal" onclick="queueEnqueue()">Enqueue (Rear)</button>
+          </div>
+          <div class="row">
+            <button class="btn btn-coral" style="flex:1;" onclick="queueDequeue()">Dequeue (Front)</button>
+            <button class="btn" style="flex:1;" onclick="queueReset()">Reset Jobs</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <label>Live Explanation</label>
+          <div class="console" id="queue-log">CPU Print Queue loaded: [P1, P2, P3]. P1 is at FRONT and will be served first.</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="queue-arena">
+          <div class="queue-pipe-wrapper">
+            <span class="pipe-label-left">← DEQUEUE (FRONT EXIT)</span>
+            <span class="pipe-label-right">ENQUEUE (REAR ENTRY) ←</span>
+            <div class="queue-pipe" id="queue-pipe"></div>
+          </div>
+
+          <div class="row" style="justify-content:center; gap:20px; flex-wrap:wrap;">
+            <div class="metric-card" style="min-width:170px;">
+              <span>FRONT Element</span>
+              <strong id="q-front-val" style="color:var(--accent-coral);">P1</strong>
+            </div>
+            <div class="metric-card" style="min-width:170px;">
+              <span>REAR Element</span>
+              <strong id="q-rear-val" style="color:var(--accent-teal);">P3</strong>
+            </div>
+            <div class="metric-card" style="min-width:170px;">
+              <span>Queue Length</span>
+              <strong id="q-size-val" style="color:var(--accent-sky);">3 / 7</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: TOWER OF HANOI ==================== -->
+  <section id="hanoi" class="slide">
+    <div class="slide-banner">
+      <div>
+        <h2>3. Tower of Hanoi — Recursion & Call Stack Visualization</h2>
+        <p>Move all disks from <strong>Source (A)</strong> to <strong>Destination (C)</strong> using <strong>Auxiliary (B)</strong>. Never place a larger disk atop a smaller disk.</p>
+      </div>
+      <div class="pill-row">
+        <span class="stat-pill" style="color:var(--accent-gold);">Time Complexity: O(2ⁿ − 1)</span>
+        <span class="stat-pill">Recursion Space: O(n)</span>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div class="panel">
+        <div class="control-block">
+          <label>Disk Configuration</label>
+          <div class="row">
+            <select id="hanoi-disks" onchange="initHanoi()">
+              <option value="3" selected>3 Disks (7 Optimal Moves)</option>
+              <option value="4">4 Disks (15 Optimal Moves)</option>
+              <option value="5">5 Disks (31 Optimal Moves)</option>
+            </select>
+            <button class="btn" onclick="initHanoi()">Reset</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <label>Presentation Controls</label>
+          <button class="btn btn-gold" id="hanoi-play-btn" onclick="autoSolveHanoi()">▶ Auto-Solve (Recursive Animation)</button>
+          <button class="btn btn-teal" onclick="stepHanoi()">⏭ Next Recursive Step</button>
+          <p style="font-size:0.78rem; color:var(--text-secondary);">Or click any peg to manually move disks during class!</p>
+        </div>
+
+        <div class="control-block">
+          <label>Recursive Move Log</label>
+          <div class="console" id="hanoi-log">Ready! Formula: Minimum moves = 2ⁿ - 1. Click Auto-Solve to watch recursion unfold.</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="hanoi-stage">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="stat-pill" id="hanoi-move-counter">Moves Made: 0 / 7</span>
+            <span style="font-size:0.82rem; color:var(--text-secondary);">Rule: Disk(top) &lt; Disk(below)</span>
+          </div>
+
+          <div class="pegs-container">
+            <div class="peg-col" id="peg-0" onclick="clickPeg(0)">
+              <div class="peg-title">Peg A (Source)</div>
+              <div class="peg-rod"></div>
+            </div>
+            <div class="peg-col" id="peg-1" onclick="clickPeg(1)">
+              <div class="peg-title">Peg B (Auxiliary)</div>
+              <div class="peg-rod"></div>
+            </div>
+            <div class="peg-col" id="peg-2" onclick="clickPeg(2)">
+              <div class="peg-title">Peg C (Destination)</div>
+              <div class="peg-rod"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4: SINGLY LINKED LIST ==================== -->
+  <section id="sll" class="slide">
+    <div class="slide-banner">
+      <div>
+        <h2>4. Singly Linked List — Dynamic Pointer Chain</h2>
+        <p>Non-contiguous memory nodes storing <strong>[ Data | Next Pointer ]</strong>, terminating cleanly at <strong>NULL</strong>.</p>
+      </div>
+      <div class="pill-row">
+        <span class="stat-pill">Insert Head: O(1)</span>
+        <span class="stat-pill">Insert/Delete Tail: O(n)</span>
+        <span class="stat-pill" style="color:var(--accent-coral);">Search: O(n)</span>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div class="panel">
+        <div class="control-block">
+          <label>Node Value</label>
+          <input type="number" id="sll-val" value="50" placeholder="Enter integer">
+        </div>
+
+        <div class="control-block">
+          <label>Insertion & Deletion</label>
+          <div class="row">
+            <button class="btn btn-teal" style="flex:1;" onclick="sllInsertHead()">+ Head</button>
+            <button class="btn btn-gold" style="flex:1;" onclick="sllInsertTail()">+ Tail</button>
+          </div>
+          <div class="row">
+            <button class="btn btn-coral" style="flex:1;" onclick="sllDeleteHead()">- Del Head</button>
+            <button class="btn btn-coral" style="flex:1;" onclick="sllDeleteVal()">- Del Value</button>
+          </div>
+          <button class="btn" onclick="sllSearch()">🔍 Search & Traverse</button>
+        </div>
+
+        <div class="control-block">
+          <label>Pointer Operations Log</label>
+          <div class="console" id="sll-log">Initialized Singly Linked List: 10 → 20 → 30 → 40 → NULL</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="ll-canvas">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="stat-pill">HEAD Pointer → Node[0]</span>
+            <span style="font-size:0.82rem; color:var(--text-secondary);">Simulated Hex Addresses shown below data</span>
+          </div>
+
+          <div class="nodes-track" id="sll-track"></div>
+
+          <div style="font-size:0.85rem; color:var(--text-secondary); background:var(--bg-canvas); padding:14px; border-radius:12px; border:1px solid var(--border-subtle);">
+            <strong>Key Presentation Takeaway:</strong> Unlike arrays, inserting at the Head requires zero element shifting—we simply point <code>newNode->next = head</code> and update <code>head = newNode</code> in <strong>O(1)</strong> time.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5: CIRCULAR LINKED LIST ==================== -->
+  <section id="cll" class="slide">
+    <div class="slide-banner">
+      <div>
+        <h2>5. Circular Linked List — Endless Ring Topology</h2>
+        <p>No <strong>NULL</strong> pointer! The last node's <code>next</code> pointer loops directly back to the <strong>HEAD</strong> node. Ideal for Round-Robin scheduling.</p>
+      </div>
+      <div class="pill-row">
+        <span class="stat-pill">Tail → Next == HEAD</span>
+        <span class="stat-pill" style="color:var(--accent-gold);">Application: Round-Robin OS</span>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div class="panel">
+        <div class="control-block">
+          <label>Node Value</label>
+          <input type="text" id="cll-val" value="Task D" placeholder="e.g. Task D">
+        </div>
+
+        <div class="control-block">
+          <label>Circular Operations</label>
+          <div class="row">
+            <button class="btn btn-teal" style="flex:1;" onclick="cllInsert()">+ Append Node</button>
+            <button class="btn btn-coral" style="flex:1;" onclick="cllDeleteHead()">- Remove Head</button>
+          </div>
+          <button class="btn btn-gold" onclick="cllRoundRobin()">↻ Simulate Round-Robin Cycle</button>
+        </div>
+
+        <div class="control-block">
+          <label>Circular Traversal Log</label>
+          <div class="console" id="cll-log">Circular List active: Task A → Task B → Task C → (loops back to Task A).</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="ll-canvas">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="stat-pill" style="color:var(--accent-gold);">HEAD & TAIL Connected</span>
+            <span style="font-size:0.82rem; color:var(--text-secondary);">Termination condition during traversal: <code>curr != head</code></span>
+          </div>
+
+          <div class="nodes-track" id="cll-track"></div>
+
+          <div class="circular-loop-banner" id="cll-loop-banner">
+            <span>↺ CIRCULAR LINK: Tail Node's NEXT pointer points back to HEAD (0x100)</span>
+            <span style="color:#fff; font-weight:800;">NO NULL POINTER</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Interactive Data Structures Studio • Zero Dependencies • Press F11 or Projector Mode for Classroom Display
+</footer>
+
+<script>
+// ==================== NAVIGATION & FULLSCREEN ====================
+function openSlide(id, btn) {
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleFullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function logTo(id, msg) {
+  document.getElementById(id).innerHTML = msg;
+}
+
+// ==================== 1. STACK LOGIC ====================
+let stackData = ['10', '20', '30'];
+const MAX_STACK = 6;
+
+function renderStack() {
+  const bucket = document.getElementById('stack-bucket');
+  bucket.innerHTML = '';
+  stackData.forEach((item, idx) => {
+    const div = document.createElement('div');
+    const isTop = idx === stackData.length - 1;
+    div.className = 'stack-item' + (isTop ? ' top-item' : '');
+    div.innerHTML = `<span>${item}</span>${isTop ? '<span class="top-badge">← TOP</span>' : `<span style="font-size:0.75rem;color:#94a3b8;">[${idx}]</span>`}`;
+    bucket.appendChild(div);
+  });
+
+  document.getElementById('stack-top-idx').textContent = stackData.length ? stackData.length - 1 : '-1 (Empty)';
+  document.getElementById('stack-top-val').textContent = stackData.length ? stackData[stackData.length - 1] : 'NULL';
+  document.getElementById('stack-state').textContent =
+    stackData.length === 0 ? 'UNDERFLOW READY (0/6)' :
+    stackData.length === MAX_STACK ? 'FULL (6/6)' : `ACTIVE (${stackData.length} / ${MAX_STACK})`;
+}
+
+function stackPush() {
+  const val = document.getElementById('stack-val').value.trim();
+  if (!val) return;
+  if (stackData.length >= MAX_STACK) {
+    logTo('stack-log', `❌ <strong>STACK OVERFLOW!</strong> Cannot push "${val}" — stack reached max capacity (${MAX_STACK}).`);
+    return;
+  }
+  stackData.push(val);
+  renderStack();
+  logTo('stack-log', `✅ <strong>PUSH("${val}")</strong>: Incremented TOP to ${stackData.length - 1}.`);
+  if (!isNaN(val)) document.getElementById('stack-val').value = parseInt(val) + 10;
+}
+
+function stackPop() {
+  if (stackData.length === 0) {
+    logTo('stack-log', `❌ <strong>STACK UNDERFLOW!</strong> Stack is empty (TOP = -1). Nothing to pop.`);
+    return;
+  }
+  const popped = stackData.pop();
+  renderStack();
+  logTo('stack-log', `🔻 <strong>POP()</strong>: Removed "${popped}" from TOP in O(1) time.`);
+}
+
+function stackPeek() {
+  if (stackData.length === 0) {
+    logTo('stack-log', `Stack is empty — Peek returns NULL.`);
+    return;
+  }
+  logTo('stack-log', `👁️ <strong>PEEK()</strong>: Top element is "${stackData[stackData.length - 1]}" (stack unmodified).`);
+}
+
+function demoBrackets() {
+  const expr = document.getElementById('bracket-expr').value.trim();
+  if (!expr) return;
+  stackData = [];
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  let valid = true;
+  let trace = [];
+
+  for (let ch of expr) {
+    if ('([{'.includes(ch)) {
+      if (stackData.length < MAX_STACK) stackData.push(ch);
+      trace.push(`Push '${ch}'`);
+    } else if (')]}'.includes(ch)) {
+      const top = stackData.pop();
+      if (top !== pairs[ch]) {
+        valid = false;
+        trace.push(`Mismatch on '${ch}'!`);
+        break;
+      }
+      trace.push(`Matched '${top}${ch}'`);
+    }
+  }
+  if (stackData.length !== 0) valid = false;
+  renderStack();
+  logTo('stack-log', `${valid ? '✅ BALANCED:' : '❌ UNBALANCED:'} ${trace.join(' → ')}`);
+}
+
+// ==================== 2. QUEUE LOGIC ====================
+let queueData = ['P1', 'P2', 'P3'];
+const MAX_QUEUE = 7;
+
+function renderQueue() {
+  const pipe = document.getElementById('queue-pipe');
+  pipe.innerHTML = '';
+  queueData.forEach((val, idx) => {
+    const node = document.createElement('div');
+    let cls = 'q-node';
+    let tag = `Index ${idx}`;
+    if (idx === 0) { cls += ' front-node'; tag = 'FRONT'; }
+    else if (idx === queueData.length - 1) { cls += ' rear-node'; tag = 'REAR'; }
+    node.className = cls;
+    node.innerHTML = `<span>${val}</span><span class="q-tag">${tag}</span>`;
+    pipe.appendChild(node);
+  });
+
+  document.getElementById('q-front-val').textContent = queueData.length ? queueData[0] : 'EMPTY';
+  document.getElementById('q-rear-val').textContent = queueData.length ? queueData[queueData.length - 1] : 'EMPTY';
+  document.getElementById('q-size-val').textContent = `${queueData.length} / ${MAX_QUEUE}`;
+}
+
+function queueEnqueue() {
+  const val = document.getElementById('queue-val').value.trim();
+  if (!val) return;
+  if (queueData.length >= MAX_QUEUE) {
+    logTo('queue-log', `❌ <strong>QUEUE FULL!</strong> Cannot enqueue "${val}" (max ${MAX_QUEUE}).`);
+    return;
+  }
+  queueData.push(val);
+  renderQueue();
+  logTo('queue-log', `✅ <strong>ENQUEUE("${val}")</strong>: Added to REAR of queue.`);
+  const num = parseInt(val.replace(/\D/g, ''));
+  if (!isNaN(num)) document.getElementById('queue-val').value = 'P' + (num + 1);
+}
+
+function queueDequeue() {
+  if (queueData.length === 0) {
+    logTo('queue-log', `❌ <strong>QUEUE EMPTY!</strong> Underflow — no elements at FRONT.`);
+    return;
+  }
+  const served = queueData.shift();
+  renderQueue();
+  logTo('queue-log', `⚡ <strong>DEQUEUE()</strong>: Served "${served}" from FRONT (FIFO order).`);
+}
+
+function queueReset() {
+  queueData = ['P1', 'P2', 'P3'];
+  renderQueue();
+  logTo('queue-log', 'Reset Queue to [P1, P2, P3].');
+}
+
+// ==================== 3. TOWER OF HANOI LOGIC ====================
+let pegs = [[], [], []];
+let hanoiMoves = [];
+let moveStepIdx = 0;
+let movesCount = 0;
+let hanoiTimer = null;
+let selectedPeg = null;
+const DISK_COLORS = ['#f43f5e', '#f59e0b', '#10b981', '#38bdf8', '#a855f7'];
+
+function generateHanoiMoves(n, from, to, aux) {
+  if (n === 0) return;
+  generateHanoiMoves(n - 1, from, aux, to);
+  hanoiMoves.push([from, to, n]);
+  generateHanoiMoves(n - 1, aux, to, from);
+}
+
+function initHanoi() {
+  clearInterval(hanoiTimer);
+  document.getElementById('hanoi-play-btn').textContent = '▶ Auto-Solve (Recursive Animation)';
+  const n = parseInt(document.getElementById('hanoi-disks').value);
+  pegs = [[], [], []];
+  for (let d = n; d >= 1; d--) pegs[0].push(d);
+  hanoiMoves = [];
+  generateHanoiMoves(n, 0, 2, 1);
+  moveStepIdx = 0;
+  movesCount = 0;
+  selectedPeg = null;
+  renderHanoi();
+  logTo('hanoi-log', `Initialized ${n} disks on Peg A. Optimal solution requires 2^${n} - 1 = ${hanoiMoves.length} moves.`);
+}
+
+function renderHanoi() {
+  const n = parseInt(document.getElementById('hanoi-disks').value);
+  const optimal = Math.pow(2, n) - 1;
+  document.getElementById('hanoi-move-counter').textContent = `Moves Made: ${movesCount} / ${optimal}`;
+
+  for (let p = 0; p < 3; p++) {
+    const col = document.getElementById(`peg-${p}`);
+    col.classList.toggle('selected-peg', selectedPeg === p);
+    col.querySelectorAll('.disk').forEach(d => d.remove());
+
+    pegs[p].forEach(diskSize => {
+      const disk = document.createElement('div');
+      disk.className = 'disk';
+      disk.style.width = (48 + diskSize * 28) + 'px';
+      disk.style.background = DISK_COLORS[(diskSize - 1) % DISK_COLORS.length];
+      disk.textContent = `Disk ${diskSize}`;
+      col.appendChild(disk);
+    });
+  }
+}
+
+function stepHanoi() {
+  if (moveStepIdx >= hanoiMoves.length) {
+    clearInterval(hanoiTimer);
+    document.getElementById('hanoi-play-btn').textContent = '▶ Auto-Solve (Recursive Animation)';
+    logTo('hanoi-log', `🎉 <strong>SOLVED!</strong> All disks transferred to Peg C in ${movesCount} moves.`);
+    return;
+  }
+  const [from, to, disk] = hanoiMoves[moveStepIdx++];
+  const movedDisk = pegs[from].pop();
+  pegs[to].push(movedDisk);
+  movesCount++;
+  renderHanoi();
+  const names = ['Peg A', 'Peg B', 'Peg C'];
+  logTo('hanoi-log', `Step ${movesCount}: Move <strong>Disk ${movedDisk}</strong> from ${names[from]} → ${names[to]}`);
+}
+
+function autoSolveHanoi() {
+  if (moveStepIdx >= hanoiMoves.length) initHanoi();
+  clearInterval(hanoiTimer);
+  document.getElementById('hanoi-play-btn').textContent = '⏳ Solving...';
+  hanoiTimer = setInterval(() => {
+    if (moveStepIdx >= hanoiMoves.length) {
+      clearInterval(hanoiTimer);
+      document.getElementById('hanoi-play-btn').textContent = '▶ Auto-Solve (Recursive Animation)';
+      logTo('hanoi-log', `🎉 <strong>COMPLETED!</strong> Solved in ${movesCount} recursive moves.`);
+      return;
+    }
+    stepHanoi();
+  }, 520);
+}
+
+function clickPeg(pegIdx) {
+  clearInterval(hanoiTimer);
+  if (selectedPeg === null) {
+    if (pegs[pegIdx].length === 0) return;
+    selectedPeg = pegIdx;
+    renderHanoi();
+    logTo('hanoi-log', `Selected top disk from Peg ${['A','B','C'][pegIdx]}. Click destination peg.`);
+  } else {
+    if (selectedPeg !== pegIdx) {
+      const moving = pegs[selectedPeg][pegs[selectedPeg].length - 1];
+      const targetTop = pegs[pegIdx][pegs[pegIdx].length - 1];
+      if (!targetTop || moving < targetTop) {
+        pegs[pegIdx].push(pegs[selectedPeg].pop());
+        movesCount++;
+        logTo('hanoi-log', `Manual Move: Disk ${moving} → Peg ${['A','B','C'][pegIdx]}`);
+      } else {
+        logTo('hanoi-log', `⚠️ <strong>INVALID MOVE!</strong> Cannot place Disk ${moving} on smaller Disk ${targetTop}.`);
+      }
+    }
+    selectedPeg = null;
+    renderHanoi();
+  }
+}
+
+// ==================== 4. SINGLY LINKED LIST LOGIC ====================
+let sllData = [
+  { val: 10, addr: '0x104' },
+  { val: 20, addr: '0x2A8' },
+  { val: 30, addr: '0x3F0' },
+  { val: 40, addr: '0x512' }
+];
+
+function randAddr() {
+  return '0x' + Math.floor(0x100 + Math.random() * 0x8FF).toString(16).toUpperCase();
+}
+
+function renderSLL(highlightIdx = -1) {
+  const track = document.getElementById('sll-track');
+  track.innerHTML = '';
+
+  sllData.forEach((node, i) => {
+    const nextAddr = i + 1 < sllData.length ? sllData[i + 1].addr : 'NULL';
+    const el = document.createElement('div');
+    el.className = 'll-node' + (i === highlightIdx ? ' highlight-node' : '');
+    el.innerHTML = `
+      <div class="ll-data">
+        <span>${node.val}</span>
+        <small>${i === 0 ? 'HEAD • ' : ''}${node.addr}</small>
+      </div>
+      <div class="ll-next">
+        <span>NEXT</span>
+        <span style="color:#fff;">${nextAddr}</span>
+      </div>
+    `;
+    track.appendChild(el);
+
+    const arrow = document.createElement('span');
+    arrow.className = 'arrow-connector';
+    arrow.textContent = '→';
+    track.appendChild(arrow);
+  });
+
+  const nullBox = document.createElement('div');
+  nullBox.className = 'null-terminator';
+  nullBox.textContent = 'NULL';
+  track.appendChild(nullBox);
+}
+
+function sllInsertHead() {
+  const val = parseInt(document.getElementById('sll-val').value);
+  if (isNaN(val)) return;
+  const addr = randAddr();
+  sllData.unshift({ val, addr });
+  renderSLL(0);
+  logTo('sll-log', `✅ <strong>Insert Head (${val})</strong>: Allocated at ${addr}, linked to old HEAD in <strong>O(1)</strong>.`);
+}
+
+function sllInsertTail() {
+  const val = parseInt(document.getElementById('sll-val').value);
+  if (isNaN(val)) return;
+  const addr = randAddr();
+  sllData.push({ val, addr });
+  renderSLL(sllData.length - 1);
+  logTo('sll-log', `✅ <strong>Insert Tail (${val})</strong>: Traversed to tail and linked new node ${addr} → NULL.`);
+}
+
+function sllDeleteHead() {
+  if (!sllData.length) return;
+  const removed = sllData.shift();
+  renderSLL();
+  logTo('sll-log', `🗑️ <strong>Delete Head</strong>: Freed ${removed.val} (${removed.addr}). HEAD moved to next node in O(1).`);
+}
+
+function sllDeleteVal() {
+  const val = parseInt(document.getElementById('sll-val').value);
+  const idx = sllData.findIndex(n => n.val === val);
+  if (idx === -1) {
+    logTo('sll-log', `❌ Value ${val} not found in Singly Linked List.`);
+    return;
+  }
+  sllData.splice(idx, 1);
+  renderSLL();
+  logTo('sll-log', `🗑️ <strong>Deleted ${val}</strong>: Rewired previous node's NEXT pointer to bypass deleted node.`);
+}
+
+function sllSearch() {
+  const val = parseInt(document.getElementById('sll-val').value);
+  if (isNaN(val)) return;
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i >= sllData.length) {
+      clearInterval(timer);
+      renderSLL(-1);
+      logTo('sll-log', `❌ Reached NULL after ${sllData.length} hops — ${val} not found.`);
+      return;
+    }
+    renderSLL(i);
+    if (sllData[i].val === val) {
+      clearInterval(timer);
+      logTo('sll-log', `🎯 <strong>Found ${val}</strong> at index ${i} (${sllData[i].addr}) after ${i + 1} pointer hops!`);
+      return;
+    }
+    i++;
+  }, 420);
+}
+
+// ==================== 5. CIRCULAR LINKED LIST LOGIC ====================
+let cllData = [
+  { val: 'Task A', addr: '0x100' },
+  { val: 'Task B', addr: '0x240' },
+  { val: 'Task C', addr: '0x380' }
+];
+
+function renderCLL(highlightIdx = -1) {
+  const track = document.getElementById('cll-track');
+  track.innerHTML = '';
+
+  if (!cllData.length) {
+    track.innerHTML = '<span style="color:var(--text-secondary);">Circular List is empty.</span>';
+    return;
+  }
+
+  cllData.forEach((node, i) => {
+    const isTail = i === cllData.length - 1;
+    const nextAddr = isTail ? `${cllData[0].addr} (HEAD)` : cllData[i + 1].addr;
+    const el = document.createElement('div');
+    el.className = 'll-node' + (i === highlightIdx ? ' highlight-node' : '');
+    el.style.borderColor = isTail ? 'var(--accent-teal)' : 'var(--accent-indigo)';
+    el.innerHTML = `
+      <div class="ll-data">
+        <span>${node.val}</span>
+        <small>${i === 0 ? 'HEAD • ' : isTail ? 'TAIL • ' : ''}${node.addr}</small>
+      </div>
+      <div class="ll-next">
+        <span>NEXT</span>
+        <span style="color:${isTail ? 'var(--accent-gold)' : '#fff'};">${nextAddr}</span>
+      </div>
+    `;
+    track.appendChild(el);
+
+    const arrow = document.createElement('span');
+    arrow.className = 'arrow-connector';
+    arrow.textContent = isTail ? '↺' : '→';
+    track.appendChild(arrow);
+  });
+
+  document.getElementById('cll-loop-banner').innerHTML =
+    `<span>↺ CIRCULAR LINK: Tail (${cllData[cllData.length - 1].val}) points directly back to HEAD (${cllData[0].val} @ ${cllData[0].addr})</span>
+     <span style="color:#fff; font-weight:800;">NO NULL POINTER</span>`;
+}
+
+function cllInsert() {
+  const val = document.getElementById('cll-val').value.trim();
+  if (!val) return;
+  const addr = randAddr();
+  cllData.push({ val, addr });
+  renderCLL(cllData.length - 1);
+  logTo('cll-log', `✅ Appended "${val}" (${addr}). Its NEXT pointer now closes the loop back to HEAD (${cllData[0].addr}).`);
+}
+
+function cllDeleteHead() {
+  if (!cllData.length) return;
+  const removed = cllData.shift();
+  renderCLL();
+  logTo('cll-log', `🗑️ Removed HEAD "${removed.val}". Tail's NEXT pointer updated to new HEAD.`);
+}
+
+function cllRoundRobin() {
+  if (!cllData.length) return;
+  let step = 0;
+  const totalSteps = cllData.length * 2 + 1;
+  logTo('cll-log', '↻ Running 2 full Round-Robin CPU cycles across the circular ring...');
+  const timer = setInterval(() => {
+    const idx = step % cllData.length;
+    renderCLL(idx);
+    if (step === cllData.length) {
+      logTo('cll-log', `↺ Wrapped seamlessly from TAIL back to HEAD (${cllData[0].val}) without hitting NULL!`);
+    }
+    step++;
+    if (step >= totalSteps) {
+      clearInterval(timer);
+      renderCLL(-1);
+    }
+  }, 450);
+}
+
+// Initialize all slides
+window.onload = () => {
+  renderStack();
+  renderQueue();
+  initHanoi();
+  renderSLL();
+  renderCLL();
+};
+</script>
+</body>
+</html>

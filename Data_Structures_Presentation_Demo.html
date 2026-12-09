@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Data Structures Visualizer — Sparse Matrix, Binary Tree, BST & AVL Tree</title>
+<style>
+  :root {
+    --bg-dark: #0b0f19;
+    --bg-panel: #131b2e;
+    --bg-card: #1a243d;
+    --border: #2a3958;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent-cyan: #06b6d4;
+    --accent-purple: #8b5cf6;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .brand h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #38bdf8, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.7);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+  }
+
+  main {
+    flex: 1;
+    padding: 24px 32px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .module {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .module.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .module-title h2 {
+    font-size: 1.4rem;
+    color: #fff;
+  }
+
+  .module-title p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  .complexity-badges {
+    display: flex;
+    gap: 10px;
+  }
+
+  .badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 960px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .controls-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: fit-content;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .control-group label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="number"], select {
+    width: 100%;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  input[type="number"]:focus, select:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  button.action-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  button.action-btn:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.12);
+  }
+
+  button.primary {
+    background: var(--accent-cyan);
+    color: #090d16;
+    border: none;
+  }
+
+  button.primary:hover {
+    background: #22d3ee;
+  }
+
+  button.danger {
+    background: rgba(244, 63, 94, 0.15);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+  }
+
+  button.danger:hover {
+    background: rgba(244, 63, 94, 0.25);
+  }
+
+  .log-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #a5f3fc;
+    min-height: 90px;
+    max-height: 180px;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+
+  .canvas-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 500px;
+  }
+
+  /* Sparse Matrix Styles */
+  .sparse-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .sparse-layout { grid-template-columns: 1fr; }
+  }
+
+  .matrix-box, .triplet-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .box-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .grid-2d {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .cell {
+    aspect-ratio: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .cell:hover {
+    border-color: var(--accent-cyan);
+    transform: scale(1.04);
+  }
+
+  .cell.non-zero {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.25));
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+  }
+
+  .cell-coord {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    position: absolute;
+    top: 4px;
+    left: 6px;
+  }
+
+  .cell-val {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .cell.non-zero .cell-val {
+    color: #38bdf8;
+  }
+
+  table.triplet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  table.triplet-table th {
+    background: var(--bg-card);
+    color: var(--accent-purple);
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.triplet-table td {
+    padding: 8px;
+    border-bottom: 1px solid rgba(42, 57, 88, 0.5);
+  }
+
+  tr.header-row td {
+    background: rgba(139, 92, 246, 0.15);
+    font-weight: 700;
+    color: #c4b5fd;
+  }
+
+  .memory-meter {
+    background: var(--bg-card);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .bar-bg {
+    height: 10px;
+    background: var(--bg-dark);
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
+    transition: width 0.3s ease;
+  }
+
+  /* SVG Tree Canvas */
+  svg.tree-svg {
+    width: 100%;
+    height: 430px;
+    background: radial-gradient(circle at center, #131c31 0%, #0b0f19 100%);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .traversal-strip {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--bg-dark);
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    min-height: 48px;
+  }
+
+  .trav-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--accent-purple);
+    color: #e9d5ff;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    animation: popIn 0.25s ease;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  footer {
+    text-align: center;
+    padding: 14px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Data Structures Interactive Studio</h1>
+    <p>Live Classroom Presentation Demo • Sparse Matrix, Binary Tree, BST & AVL Tree</p>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('sparse')">1. Sparse Matrix</button>
+    <button class="tab-btn" onclick="switchTab('bt')">2. Binary Tree</button>
+    <button class="tab-btn" onclick="switchTab('bst')">3. Binary Search Tree</button>
+    <button class="tab-btn" onclick="switchTab('avl')">4. AVL Tree (Self-Balancing)</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== MODULE 1: SPARSE MATRIX ==================== -->
+  <section id="sparse" class="module active">
+    <div class="module-header">
+      <div class="module-title">
+        <h2>Sparse Matrix — 3-Tuple (Triplet) Compression</h2>
+        <p>Click any cell in the 5×5 matrix to toggle or edit non-zero values and see real-time memory compression.</p>
+      </div>
+      <div class="complexity-badges">
+        <span class="badge">2D Array Space: O(R × C)</span>
+        <span class="badge">Triplet Space: O(3 × Non-Zeros)</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="controls-card">
+        <div class="control-group">
+          <label>Quick Presets</label>
+          <button class="action-btn primary" onclick="loadSparsePreset('sparse')">Load Sparse Preset (84% Zeros)</button>
+          <button class="action-btn" onclick="loadSparsePreset('diagonal')">Load Diagonal Matrix</button>
+          <button class="action-btn danger" onclick="clearSparse()">Clear All to Zeros</button>
+        </div>
+
+        <div class="memory-meter">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600;">
+            <span>Sparsity Ratio</span>
+            <span id="sparsity-pct" style="color:var(--accent-cyan);">84%</span>
+          </div>
+          <div class="bar-bg">
+            <div id="sparsity-bar" class="bar-fill" style="width: 84%;"></div>
+          </div>
+          <div id="memory-stats" style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">
+            2D Matrix: 25 integers (100 bytes)<br>
+            Triplet Table: 15 integers (60 bytes)<br>
+            <strong style="color:var(--accent-emerald);">Memory Saved: 40%</strong>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Presenter Talking Points</label>
+          <div class="log-box" id="sparse-log">
+            • A matrix is "sparse" when >50% of its elements are zero.<br>
+            • Storing zeroes wastes RAM and CPU cycles.<br>
+            • Row 0 of the Triplet Table stores metadata: [Total Rows, Total Cols, Non-Zero Count].
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-card">
+        <div class="sparse-layout">
+          <div class="matrix-box">
+            <div class="box-title">
+              <span>5 × 5 Standard 2D Matrix</span>
+              <span style="color:var(--accent-cyan); font-weight:400;">(Click cell to edit)</span>
+            </div>
+            <div class="grid-2d" id="sparse-grid"></div>
+          </div>
+
+          <div class="triplet-box">
+            <div class="box-title">
+              <span>Compressed 3-Tuple Representation</span>
+              <span id="nonzero-count" style="color:var(--accent-purple);">4 Non-Zeros</span>
+            </div>
+            <table class="triplet-table">
+              <thead>
+                <tr>
+                  <th>Index</th>
+                  <th>Row</th>
+                  <th>Column</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody id="triplet-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 2: BINARY TREE ==================== -->
+  <section id="bt" class="module">
+    <div class="module-header">
+      <div class="module-title">
+        <h2>General Binary Tree (Level-Order Insertion & Traversals)</h2>
+        <p>Nodes fill top-to-bottom, left-to-right (Complete Binary Tree style) with animated DFS & BFS traversals.</p>
+      </div>
+      <div class="complexity-badges">
+        <span class="badge">Max Nodes at level L: 2^L</span>
+        <span class="badge">Traversal Time: O(n)</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="controls-card">
+        <div class="control-group">
+          <label>Insert Node (Level-Order)</label>
+          <div class="input-row">
+            <input type="number" id="bt-input" placeholder="e.g. 42" value="80">
+            <button class="action-btn primary" onclick="btInsert()">Insert</button>
+          </div>
+          <button class="action-btn" onclick="btInsertRandom()">+ Insert Random Node</button>
+          <button class="action-btn danger" onclick="btReset()">Reset Default Tree</button>
+        </div>
+
+        <div class="control-group">
+          <label>Animate Tree Traversals</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="action-btn" onclick="animateTraversal('bt', 'inorder')">Inorder (L-Root-R)</button>
+            <button class="action-btn" onclick="animateTraversal('bt', 'preorder')">Preorder (Root-L-R)</button>
+            <button class="action-btn" onclick="animateTraversal('bt', 'postorder')">Postorder (L-R-Root)</button>
+            <button class="action-btn" onclick="animateTraversal('bt', 'levelorder')">Level-Order (BFS)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Operation Log</label>
+          <div class="log-box" id="bt-log">Ready. Click a traversal button to animate node visits step-by-step.</div>
+        </div>
+      </div>
+
+      <div class="canvas-card">
+        <svg id="bt-svg" class="tree-svg"></svg>
+        <div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px; font-weight:600;">TRAVERSAL OUTPUT SEQUENCE:</div>
+          <div class="traversal-strip" id="bt-output">
+            <span style="color:var(--text-muted); font-size:0.85rem;">Select a traversal to visualize...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 3: BINARY SEARCH TREE ==================== -->
+  <section id="bst" class="module">
+    <div class="module-header">
+      <div class="module-title">
+        <h2>Binary Search Tree (BST) — Ordered Hierarchy</h2>
+        <p>Invariant: Left Subtree &lt; Node &lt; Right Subtree. Try inserting sorted numbers to demonstrate Skewed O(n) degradation!</p>
+      </div>
+      <div class="complexity-badges">
+        <span class="badge">Average Search: O(log n)</span>
+        <span class="badge" style="color:var(--accent-rose);">Worst Case (Skewed): O(n)</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="controls-card">
+        <div class="control-group">
+          <label>BST Operations</label>
+          <div class="input-row">
+            <input type="number" id="bst-input" placeholder="Value" value="35">
+            <button class="action-btn primary" onclick="bstInsert()">Insert</button>
+          </div>
+          <div class="input-row">
+            <button class="action-btn" style="flex:1;" onclick="bstSearch()">Search Value</button>
+            <button class="action-btn danger" style="flex:1;" onclick="bstDelete()">Delete Value</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Classroom Demonstrations</label>
+          <button class="action-btn" onclick="bstLoadBalanced()">Load Balanced BST</button>
+          <button class="action-btn" style="border-color:var(--accent-amber); color:#fcd34d;" onclick="bstLoadSkewed()">Demo Skewed BST (10→20→30→40→50)</button>
+          <button class="action-btn" onclick="animateTraversal('bst', 'inorder')">Verify Sorted Inorder</button>
+        </div>
+
+        <div class="control-group">
+          <label>Step-by-Step Comparison Log</label>
+          <div class="log-box" id="bst-log">Tip: Click "Demo Skewed BST" to show why plain BSTs fail on sorted inputs, then switch to the AVL tab!</div>
+        </div>
+      </div>
+
+      <div class="canvas-card">
+        <svg id="bst-svg" class="tree-svg"></svg>
+        <div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px; font-weight:600;">TRAVERSAL / SEARCH PATH:</div>
+          <div class="traversal-strip" id="bst-output">
+            <span style="color:var(--text-muted); font-size:0.85rem;">Insert, search, or run Inorder traversal...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 4: AVL TREE ==================== -->
+  <section id="avl" class="module">
+    <div class="module-header">
+      <div class="module-title">
+        <h2>AVL Tree — Self-Balancing Binary Search Tree</h2>
+        <p>Automatically performs LL, RR, LR, and RL rotations whenever |Balance Factor| &gt; 1 to guarantee O(log n) height.</p>
+      </div>
+      <div class="complexity-badges">
+        <span class="badge" style="color:var(--accent-emerald);">Guaranteed Height: O(log n)</span>
+        <span class="badge">Balance Factor = H(L) − H(R) ∈ {-1, 0, 1}</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="controls-card">
+        <div class="control-group">
+          <label>AVL Operations</label>
+          <div class="input-row">
+            <input type="number" id="avl-input" placeholder="Value" value="60">
+            <button class="action-btn primary" onclick="avlInsertAction()">Insert & Auto-Balance</button>
+          </div>
+          <button class="action-btn danger" onclick="avlDeleteAction()">Delete Value</button>
+        </div>
+
+        <div class="control-group">
+          <label>Rotation Demos (For Teacher)</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="action-btn" onclick="demoAVLCase('LL')">Demo LL Rotation</button>
+            <button class="action-btn" onclick="demoAVLCase('RR')">Demo RR Rotation</button>
+            <button class="action-btn" onclick="demoAVLCase('LR')">Demo LR Rotation</button>
+            <button class="action-btn" onclick="demoAVLCase('RL')">Demo RL Rotation</button>
+          </div>
+          <button class="action-btn" style="border-color:var(--accent-emerald); color:#6ee7b7;" onclick="demoAVLSorted()">Insert 10, 20, 30, 40, 50 (Compare vs BST!)</button>
+          <button class="action-btn danger" onclick="avlClear()">Clear AVL Tree</button>
+        </div>
+
+        <div class="control-group">
+          <label>Rotation & Balance Log</label>
+          <div class="log-box" id="avl-log">Every node displays its Balance Factor (BF). Insert sorted keys to watch live rotations!</div>
+        </div>
+      </div>
+
+      <div class="canvas-card">
+        <div class="legend">
+          <span><i class="dot" style="background:#10b981;"></i> Balanced (BF = 0)</span>
+          <span><i class="dot" style="background:#38bdf8;"></i> Slightly Tilted (BF = ±1)</span>
+          <span><i class="dot" style="background:#f59e0b;"></i> Just Rotated / Highlighted</span>
+        </div>
+        <svg id="avl-svg" class="tree-svg"></svg>
+        <div class="traversal-strip" id="avl-output">
+          <span style="color:var(--text-muted); font-size:0.85rem;">Rotation diagnostics appear here...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Interactive Data Structures Presentation Tool • Works 100% Offline in Any Browser
+</footer>
+
+<script>
+// ==================== TAB SWITCHING ====================
+function switchTab(tabId) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+  if (tabId === 'bt') renderTree('bt-svg', btRoot, false);
+  if (tabId === 'bst') renderTree('bst-svg', bstRoot, false);
+  if (tabId === 'avl') renderTree('avl-svg', avlRoot, true);
+}
+
+// ==================== 1. SPARSE MATRIX LOGIC ====================
+let matrix = [
+  [0, 0, 7, 0, 0],
+  [0, 0, 0, 0, 0],
+  [4, 0, 0, 0, 9],
+  [0, 0, 0, 0, 0],
+  [0, 2, 0, 0, 0]
+];
+
+function renderSparse() {
+  const grid = document.getElementById('sparse-grid');
+  const tbody = document.getElementById('triplet-body');
+  grid.innerHTML = '';
+  tbody.innerHTML = '';
+
+  let nonZeros = [];
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const val = matrix[r][c];
+      if (val !== 0) nonZeros.push({ r, c, val });
+
+      const cell = document.createElement('div');
+      cell.className = 'cell' + (val !== 0 ? ' non-zero' : '');
+      cell.innerHTML = `<span class="cell-coord">[${r},${c}]</span><span class="cell-val">${val}</span>`;
+      cell.onclick = () => {
+        if (matrix[r][c] === 0) {
+          matrix[r][c] = Math.floor(Math.random() * 9) + 1;
+          logMsg('sparse-log', `Inserted ${matrix[r][c]} at [${r},${c}] → Added entry to Triplet Table.`);
+        } else {
+          logMsg('sparse-log', `Cleared [${r},${c}] to 0 → Removed entry from Triplet Table.`);
+          matrix[r][c] = 0;
+        }
+        renderSparse();
+      };
+      grid.appendChild(cell);
+    }
+  }
+
+  // Row 0 Metadata
+  const headerTr = document.createElement('tr');
+  headerTr.className = 'header-row';
+  headerTr.innerHTML = `<td>0 (Meta)</td><td>5</td><td>5</td><td>${nonZeros.length}</td>`;
+  tbody.appendChild(headerTr);
+
+  nonZeros.forEach((item, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${idx + 1}</td><td>${item.r}</td><td>${item.c}</td><td style="color:#38bdf8;font-weight:700;">${item.val}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const totalCells = 25;
+  const zeroCount = totalCells - nonZeros.length;
+  const sparsity = Math.round((zeroCount / totalCells) * 100);
+  document.getElementById('sparsity-pct').textContent = sparsity + '%';
+  document.getElementById('sparsity-bar').style.width = sparsity + '%';
+  document.getElementById('nonzero-count').textContent = `${nonZeros.length} Non-Zeros`;
+
+  const stdBytes = totalCells * 4;
+  const tripletBytes = (nonZeros.length + 1) * 3 * 4;
+  const saved = Math.round(((stdBytes - tripletBytes) / stdBytes) * 100);
+  const savedColor = saved > 0 ? 'var(--accent-emerald)' : 'var(--accent-rose)';
+  const savedLabel = saved >= 0 ? `Memory Saved: ${saved}%` : `Overhead: ${Math.abs(saved)}% (Too dense!)`;
+
+  document.getElementById('memory-stats').innerHTML = `
+    2D Matrix: 25 ints (${stdBytes} bytes)<br>
+    Triplet Table: ${(nonZeros.length + 1) * 3} ints (${tripletBytes} bytes)<br>
+    <strong style="color:${savedColor};">${savedLabel}</strong>
+  `;
+}
+
+function loadSparsePreset(type) {
+  if (type === 'sparse') {
+    matrix = [
+      [0, 0, 7, 0, 0],
+      [0, 0, 0, 0, 0],
+      [4, 0, 0, 0, 9],
+      [0, 0, 0, 0, 0],
+      [0, 2, 0, 0, 0]
+    ];
+    logMsg('sparse-log', 'Loaded Sparse Preset: Only 4 of 25 cells are non-zero (40% memory saved).');
+  } else {
+    matrix = [
+      [5, 0, 0, 0, 0],
+      [0, 8, 0, 0, 0],
+      [0, 0, 3, 0, 0],
+      [0, 0, 0, 6, 0],
+      [0, 0, 0, 0, 9]
+    ];
+    logMsg('sparse-log', 'Loaded Diagonal Matrix: Non-zero elements exist only where Row == Col.');
+  }
+  renderSparse();
+}
+
+function clearSparse() {
+  matrix = Array.from({ length: 5 }, () => Array(5).fill(0));
+  logMsg('sparse-log', 'Matrix cleared to all zeroes. Triplet table holds only metadata row.');
+  renderSparse();
+}
+
+// ==================== TREE DATA STRUCTURES ====================
+class TreeNode {
+  constructor(val) {
+    this.val = val;
+    this.left = null;
+    this.right = null;
+    this.height = 1;
+  }
+}
+
+// 2. General Binary Tree (Level-order array backed)
+let btArray = [10, 20, 30, 40, 50, 60, 70];
+let btRoot = buildCompleteTree(btArray);
+
+function buildCompleteTree(arr) {
+  if (!arr.length) return null;
+  const nodes = arr.map(v => new TreeNode(v));
+  for (let i = 0; i < nodes.length; i++) {
+    if (2 * i + 1 < nodes.length) nodes[i].left = nodes[2 * i + 1];
+    if (2 * i + 2 < nodes.length) nodes[i].right = nodes[2 * i + 2];
+  }
+  return nodes[0];
+}
+
+function btInsert() {
+  const val = parseInt(document.getElementById('bt-input').value);
+  if (isNaN(val)) return;
+  if (btArray.length >= 15) {
+    logMsg('bt-log', 'Max 15 nodes reached for clean visual presentation.');
+    return;
+  }
+  btArray.push(val);
+  btRoot = buildCompleteTree(btArray);
+  renderTree('bt-svg', btRoot, false, [val]);
+  logMsg('bt-log', `Inserted ${val} at next available level-order slot (index ${btArray.length - 1}).`);
+}
+
+function btInsertRandom() {
+  const val = Math.floor(Math.random() * 90) + 10;
+  document.getElementById('bt-input').value = val;
+  btInsert();
+}
+
+function btReset() {
+  btArray = [10, 20, 30, 40, 50, 60, 70];
+  btRoot = buildCompleteTree(btArray);
+  renderTree('bt-svg', btRoot, false);
+  document.getElementById('bt-output').innerHTML = '<span style="color:var(--text-muted);font-size:0.85rem;">Tree reset to default 7 nodes.</span>';
+  logMsg('bt-log', 'Reset Binary Tree to [10, 20, 30, 40, 50, 60, 70].');
+}
+
+// 3. Binary Search Tree (BST)
+let bstRoot = null;
+
+function insertBSTNode(root, val) {
+  if (!root) return new TreeNode(val);
+  if (val < root.val) root.left = insertBSTNode(root.left, val);
+  else if (val > root.val) root.right = insertBSTNode(root.right, val);
+  return root;
+}
+
+function deleteBSTNode(root, val) {
+  if (!root) return null;
+  if (val < root.val) root.left = deleteBSTNode(root.left, val);
+  else if (val > root.val) root.right = deleteBSTNode(root.right, val);
+  else {
+    if (!root.left) return root.right;
+    if (!root.right) return root.left;
+    let minNode = root.right;
+    while (minNode.left) minNode = minNode.left;
+    root.val = minNode.val;
+    root.right = deleteBSTNode(root.right, minNode.val);
+  }
+  return root;
+}
+
+function bstInsert() {
+  const val = parseInt(document.getElementById('bst-input').value);
+  if (isNaN(val)) return;
+  let path = [];
+  let curr = bstRoot;
+  while (curr) {
+    path.push(curr.val);
+    if (val === curr.val) {
+      logMsg('bst-log', `Duplicate value ${val} ignored (BST keys must be unique).`);
+      return;
+    }
+    curr = val < curr.val ? curr.left : curr.right;
+  }
+  bstRoot = insertBSTNode(bstRoot, val);
+  path.push(val);
+  renderTree('bst-svg', bstRoot, false, path);
+  logMsg('bst-log', `Inserted ${val}. Comparison path: ${path.join(' → ')}`);
+}
+
+function bstSearch() {
+  const val = parseInt(document.getElementById('bst-input').value);
+  if (isNaN(val)) return;
+  let path = [];
+  let curr = bstRoot;
+  let found = false;
+  while (curr) {
+    path.push(curr.val);
+    if (val === curr.val) { found = true; break; }
+    curr = val < curr.val ? curr.left : curr.right;
+  }
+  renderTree('bst-svg', bstRoot, false, path);
+  const strip = document.getElementById('bst-output');
+  strip.innerHTML = path.map(v => `<span class="trav-pill">${v}</span>`).join(' → ') +
+    (found ? ` <strong style="color:var(--accent-emerald);margin-left:8px;">✓ Found in ${path.length} comparisons!</strong>`
+           : ` <strong style="color:var(--accent-rose);margin-left:8px;">✗ Not Found (${path.length} comparisons)</strong>`);
+  logMsg('bst-log', found ? `Found ${val} after ${path.length} steps.` : `${val} not in tree after ${path.length} steps.`);
+}
+
+function bstDelete() {
+  const val = parseInt(document.getElementById('bst-input').value);
+  if (isNaN(val)) return;
+  bstRoot = deleteBSTNode(bstRoot, val);
+  renderTree('bst-svg', bstRoot, false);
+  logMsg('bst-log', `Deleted ${val} (replaced with Inorder Successor if 2 children existed).`);
+}
+
+function bstLoadBalanced() {
+  bstRoot = null;
+  [50, 30, 70, 20, 40, 60, 80].forEach(v => bstRoot = insertBSTNode(bstRoot, v));
+  renderTree('bst-svg', bstRoot, false);
+  logMsg('bst-log', 'Loaded Balanced BST [50, 30, 70, 20, 40, 60, 80]. Height = 3.');
+}
+
+function bstLoadSkewed() {
+  bstRoot = null;
+  [10, 20, 30, 40, 50].forEach(v => bstRoot = insertBSTNode(bstRoot, v));
+  renderTree('bst-svg', bstRoot, false);
+  logMsg('bst-log', '⚠️ Skewed BST formed! Inserting sorted data degrades BST into a Linked List with O(n) search.');
+}
+
+// 4. AVL Tree
+let avlRoot = null;
+let lastRotationMsg = '';
+
+function getHeight(n) { return n ? n.height : 0; }
+function getBF(n) { return n ? getHeight(n.left) - getHeight(n.right) : 0; }
+
+function rightRotate(y) {
+  let x = y.left;
+  let T2 = x.right;
+  x.right = y;
+  y.left = T2;
+  y.height = Math.max(getHeight(y.left), getHeight(y.right)) + 1;
+  x.height = Math.max(getHeight(x.left), getHeight(x.right)) + 1;
+  return x;
+}
+
+function leftRotate(x) {
+  let y = x.right;
+  let T2 = y.left;
+  y.left = x;
+  x.right = T2;
+  x.height = Math.max(getHeight(x.left), getHeight(x.right)) + 1;
+  y.height = Math.max(getHeight(y.left), getHeight(y.right)) + 1;
+  return y;
+}
+
+function insertAVL(node, val) {
+  if (!node) return new TreeNode(val);
+  if (val < node.val) node.left = insertAVL(node.left, val);
+  else if (val > node.val) node.right = insertAVL(node.right, val);
+  else return node;
+
+  node.height = 1 + Math.max(getHeight(node.left), getHeight(node.right));
+  let bf = getBF(node);
+
+  // LL Case
+  if (bf > 1 && val < node.left.val) {
+    lastRotationMsg = `LL Imbalance at node ${node.val} (BF=${bf}) → Performed Single Right Rotation!`;
+    return rightRotate(node);
+  }
+  // RR Case
+  if (bf < -1 && val > node.right.val) {
+    lastRotationMsg = `RR Imbalance at node ${node.val} (BF=${bf}) → Performed Single Left Rotation!`;
+    return leftRotate(node);
+  }
+  // LR Case
+  if (bf > 1 && val > node.left.val) {
+    lastRotationMsg = `LR Imbalance at node ${node.val} (BF=${bf}) → Left Rotation on ${node.left.val}, then Right Rotation on ${node.val}!`;
+    node.left = leftRotate(node.left);
+    return rightRotate(node);
+  }
+  // RL Case
+  if (bf < -1 && val < node.right.val) {
+    lastRotationMsg = `RL Imbalance at node ${node.val} (BF=${bf}) → Right Rotation on ${node.right.val}, then Left Rotation on ${node.val}!`;
+    node.right = rightRotate(node.right);
+    return leftRotate(node);
+  }
+  return node;
+}
+
+function deleteAVL(root, val) {
+  if (!root) return root;
+  if (val < root.val) root.left = deleteAVL(root.left, val);
+  else if (val > root.val) root.right = deleteAVL(root.right, val);
+  else {
+    if (!root.left || !root.right) {
+      root = root.left ? root.left : root.right;
+    } else {
+      let temp = root.right;
+      while (temp.left) temp = temp.left;
+      root.val = temp.val;
+      root.right = deleteAVL(root.right, temp.val);
+    }
+  }
+  if (!root) return root;
+  root.height = 1 + Math.max(getHeight(root.left), getHeight(root.right));
+  let bf = getBF(root);
+
+  if (bf > 1 && getBF(root.left) >= 0) {
+    lastRotationMsg = `Rebalanced node ${root.val} via Right Rotation after deletion.`;
+    return rightRotate(root);
+  }
+  if (bf > 1 && getBF(root.left) < 0) {
+    lastRotationMsg = `Rebalanced node ${root.val} via LR Double Rotation after deletion.`;
+    root.left = leftRotate(root.left);
+    return rightRotate(root);
+  }
+  if (bf < -1 && getBF(root.right) <= 0) {
+    lastRotationMsg = `Rebalanced node ${root.val} via Left Rotation after deletion.`;
+    return leftRotate(root);
+  }
+  if (bf < -1 && getBF(root.right) > 0) {
+    lastRotationMsg = `Rebalanced node ${root.val} via RL Double Rotation after deletion.`;
+    root.right = rightRotate(root.right);
+    return leftRotate(root);
+  }
+  return root;
+}
+
+function avlInsertAction() {
+  const val = parseInt(document.getElementById('avl-input').value);
+  if (isNaN(val)) return;
+  lastRotationMsg = `Inserted ${val}. Tree remains balanced (all |BF| ≤ 1).`;
+  avlRoot = insertAVL(avlRoot, val);
+  renderTree('avl-svg', avlRoot, true, [val]);
+  logMsg('avl-log', lastRotationMsg);
+  document.getElementById('avl-output').innerHTML = `<span style="color:var(--accent-amber);font-weight:600;">${lastRotationMsg}</span>`;
+}
+
+function avlDeleteAction() {
+  const val = parseInt(document.getElementById('avl-input').value);
+  if (isNaN(val)) return;
+  lastRotationMsg = `Deleted ${val}. Tree checked and balanced.`;
+  avlRoot = deleteAVL(avlRoot, val);
+  renderTree('avl-svg', avlRoot, true);
+  logMsg('avl-log', lastRotationMsg);
+  document.getElementById('avl-output').innerHTML = `<span style="color:var(--accent-cyan);font-weight:600;">${lastRotationMsg}</span>`;
+}
+
+function avlClear() {
+  avlRoot = null;
+  renderTree('avl-svg', avlRoot, true);
+  logMsg('avl-log', 'AVL Tree cleared.');
+}
+
+function demoAVLCase(type) {
+  avlRoot = null;
+  let seq = [];
+  if (type === 'LL') seq = [30, 20, 10];
+  if (type === 'RR') seq = [10, 20, 30];
+  if (type === 'LR') seq = [30, 10, 20];
+  if (type === 'RL') seq = [10, 30, 20];
+
+  seq.forEach(v => avlRoot = insertAVL(avlRoot, v));
+  renderTree('avl-svg', avlRoot, true, [seq[2]]);
+  const msg = `Inserted [${seq.join(' → ')}]: ${lastRotationMsg}`;
+  logMsg('avl-log', msg);
+  document.getElementById('avl-output').innerHTML = `<span style="color:var(--accent-emerald);font-weight:700;">${msg}</span>`;
+}
+
+function demoAVLSorted() {
+  avlRoot = null;
+  [10, 20, 30, 40, 50].forEach(v => avlRoot = insertAVL(avlRoot, v));
+  renderTree('avl-svg', avlRoot, true);
+  const msg = 'Inserted [10, 20, 30, 40, 50]: Unlike the skewed BST (height 5), AVL auto-rotated into height 3!';
+  logMsg('avl-log', msg);
+  document.getElementById('avl-output').innerHTML = `<span style="color:var(--accent-emerald);font-weight:700;">${msg}</span>`;
+}
+
+// ==================== SVG RENDERING ENGINE ====================
+function renderTree(svgId, root, showBF = false, highlightVals = []) {
+  const svg = document.getElementById(svgId);
+  svg.innerHTML = '';
+  if (!root) return;
+
+  const width = svg.clientWidth || 800;
+  const height = 430;
+  const positions = [];
+
+  function traversePos(node, depth, xMin, xMax) {
+    if (!node) return;
+    const x = (xMin + xMax) / 2;
+    const y = 52 + depth * 78;
+    positions.push({ node, x, y });
+    if (node.left) {
+      const lx = (xMin + x) / 2;
+      const ly = 52 + (depth + 1) * 78;
+      drawLine(svg, x, y, lx, ly);
+      traversePos(node.left, depth + 1, xMin, x);
+    }
+    if (node.right) {
+      const rx = (x + xMax) / 2;
+      const ry = 52 + (depth + 1) * 78;
+      drawLine(svg, x, y, rx, ry);
+      traversePos(node.right, depth + 1, x, xMax);
+    }
+  }
+
+  traversePos(root, 0, 30, width - 30);
+
+  positions.forEach(({ node, x, y }) => {
+    const isHighlighted = highlightVals.includes(node.val);
+    const bf = getBF(node);
+
+    let strokeColor = '#38bdf8';
+    let fillColor = '#1e293b';
+
+    if (showBF) {
+      strokeColor = bf === 0 ? '#10b981' : '#38bdf8';
+    }
+    if (isHighlighted) {
+      strokeColor = '#f59e0b';
+      fillColor = '#451a03';
+    }
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', x);
+    circle.setAttribute('cy', y);
+    circle.setAttribute('r', 21);
+    circle.setAttribute('fill', fillColor);
+    circle.setAttribute('stroke', strokeColor);
+    circle.setAttribute('stroke-width', isHighlighted ? '3.5' : '2.5');
+    g.appendChild(circle);
+
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x);
+    text.setAttribute('y', y + 5);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('fill', '#ffffff');
+    text.setAttribute('font-size', '14');
+    text.setAttribute('font-weight', 'bold');
+    text.textContent = node.val;
+    g.appendChild(text);
+
+    if (showBF) {
+      const bfTag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      bfTag.setAttribute('x', x + 24);
+      bfTag.setAttribute('y', y - 12);
+      bfTag.setAttribute('fill', bf === 0 ? '#6ee7b7' : '#7dd3fc');
+      bfTag.setAttribute('font-size', '11');
+      bfTag.setAttribute('font-weight', 'bold');
+      bfTag.textContent = `BF:${bf}`;
+      g.appendChild(bfTag);
+    }
+
+    svg.appendChild(g);
+  });
+}
+
+function drawLine(svg, x1, y1, x2, y2) {
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  line.setAttribute('x1', x1);
+  line.setAttribute('y1', y1);
+  line.setAttribute('x2', x2);
+  line.setAttribute('y2', y2);
+  line.setAttribute('stroke', '#334155');
+  line.setAttribute('stroke-width', '2');
+  svg.appendChild(line);
+}
+
+// ==================== ANIMATED TRAVERSALS ====================
+let animTimer = null;
+
+function animateTraversal(treeType, order) {
+  clearInterval(animTimer);
+  const root = treeType === 'bt' ? btRoot : bstRoot;
+  const svgId = treeType + '-svg';
+  const outId = treeType + '-output';
+  const logId = treeType + '-log';
+
+  if (!root) return;
+  let seq = [];
+
+  function dfs(n) {
+    if (!n) return;
+    if (order === 'preorder') seq.push(n.val);
+    dfs(n.left);
+    if (order === 'inorder') seq.push(n.val);
+    dfs(n.right);
+    if (order === 'postorder') seq.push(n.val);
+  }
+
+  if (order === 'levelorder') {
+    let q = [root];
+    while (q.length) {
+      let curr = q.shift();
+      seq.push(curr.val);
+      if (curr.left) q.push(curr.left);
+      if (curr.right) q.push(curr.right);
+    }
+  } else {
+    dfs(root);
+  }
+
+  const outEl = document.getElementById(outId);
+  outEl.innerHTML = '';
+  logMsg(logId, `Running ${order.toUpperCase()} traversal...`);
+
+  let i = 0;
+  animTimer = setInterval(() => {
+    if (i >= seq.length) {
+      clearInterval(animTimer);
+      renderTree(svgId, root, false);
+      logMsg(logId, `Completed ${order.toUpperCase()}: [${seq.join(', ')}]`);
+      return;
+    }
+    const val = seq[i];
+    renderTree(svgId, root, false, [val]);
+    const pill = document.createElement('span');
+    pill.className = 'trav-pill';
+    pill.textContent = val;
+    outEl.appendChild(pill);
+    i++;
+  }, 550);
+}
+
+function logMsg(id, text) {
+  document.getElementById(id).innerHTML = text;
+}
+
+// Initialize all modules on load
+window.onload = () => {
+  renderSparse();
+  renderTree('bt-svg', btRoot, false);
+  bstLoadBalanced();
+  demoAVLSorted();
+};
+window.onresize = () => {
+  renderTree('bt-svg', btRoot, false);
+  renderTree('bst-svg', bstRoot, false);
+  renderTree('avl-svg', avlRoot, true);
+};
+</script>
+</body>
+</html>
